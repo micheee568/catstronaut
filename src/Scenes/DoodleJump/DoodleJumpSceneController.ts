@@ -8,7 +8,15 @@ import {
 } from "../../anigraph";
 import {PolygonView2D} from "../../anigraph/starter/nodes/polygon2D";
 import {DoodleJumpSceneModel} from "./DoodleJumpSceneModel";
-import {LabCatPlayerModel, PlatformFieldModel, PlatformModel} from "./nodes";
+import {
+    BrokenPieceModel,
+    EffectsParticleSystemModel,
+    EffectsParticleSystemView,
+    LabCatPlayerModel,
+    PlatformFieldModel,
+    PlatformModel,
+    PowerupModel
+} from "./nodes";
 
 /**
  * The scene controller: pairs models with views and forwards keys to the scene model. It makes no game decisions.
@@ -29,7 +37,10 @@ export class DoodleJumpSceneController extends ASceneController2D{
         super.initModelViewSpecs();
         this.addModelViewSpec(PlatformFieldModel, AGroupNodeView);
         this.addModelViewSpec(PlatformModel, PolygonView2D);
+        this.addModelViewSpec(PowerupModel, PolygonView2D);
+        this.addModelViewSpec(BrokenPieceModel, PolygonView2D);
         this.addModelViewSpec(LabCatPlayerModel, ASVGLView);
+        this.addModelViewSpec(EffectsParticleSystemModel, EffectsParticleSystemView);
     }
 
     /** A "Main" mode that forwards key presses; clicking the canvas gives it keyboard focus. */

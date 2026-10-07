@@ -7,6 +7,7 @@ import {
     V2,
     Vec2
 } from "../../../anigraph";
+import {AudioManager} from "../../../anigraph/audio/AAudioManager";
 
 /**
  * # The player: Lab Cat
@@ -31,6 +32,9 @@ export class LabCatPlayerModel extends ASVGLModel2D{
 
     /** Width of the sprite in world units. The SVG is normalized to unit width, so this is also its scale. */
     static Size = 1.6;
+
+    /** Name (and path, relative to public/) of the sound played on every jump. */
+    static JumpSound = "./sounds/Pop1.wav";
 
     /** The Lab Cat graphic, loaded once by `PreloadAssets()`. */
     static LabCatSVG: SVGLAsset;
@@ -57,9 +61,10 @@ export class LabCatPlayerModel extends ASVGLModel2D{
         appState.addSliderIfMissing(LabCatPlayerModel.ControlKeys.MoveSpeed, 9, 1, 25, 0.5);
     }
 
-    /** Loads the Lab Cat SVG. The scene model calls this from its `PreloadAssets`. */
+    /** Loads the Lab Cat SVG and the jump sound. The scene model calls this from its `PreloadAssets`. */
     static async PreloadAssets(){
         LabCatPlayerModel.LabCatSVG = await SVGLAsset.Load("./images/svg/LabCatVectorHead.svg");
+        await AudioManager.LoadSound(LabCatPlayerModel.JumpSound, LabCatPlayerModel.JumpSound);
     }
 
     /** Model classes must be constructible with no arguments. Call `PreloadAssets()` first. */
@@ -84,9 +89,13 @@ export class LabCatPlayerModel extends ASVGLModel2D{
         this.lastTime = undefined;
     }
 
-    /** Launches Lab Cat upward at `speed` (world units per second). */
+    /** Launches Lab Cat upward at `speed` (world units per second) and plays the jump sound. */
     jump(speed: number){
         this.velocity.y = speed;
+        // A slightly different pitch each time (rate 0.9 to 1.2) keeps the repeated pop from getting dull.
+        // (Browsers stay silent until the first click or key press.)
+        AudioManager.getSound(LabCatPlayerModel.JumpSound).rate(0.9 + Math.random()*0.3);
+        AudioManager.playSound(LabCatPlayerModel.JumpSound);
     }
 
     /** Sets the horizontal direction from the keyboard: -1, 0 or 1. */

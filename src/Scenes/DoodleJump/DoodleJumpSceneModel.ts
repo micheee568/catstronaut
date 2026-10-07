@@ -1,7 +1,13 @@
 import React from "react";
 import {ASceneModel2D} from "../../anigraph/starter/Scene2D/ASceneModel2D";
 import {AppState, GetAppState, V2} from "../../anigraph";
-import {LabCatPlayerModel, PlatformFieldModel} from "./nodes";
+import {
+    EffectsParticleSystemModel,
+    LabCatPlayerModel,
+    PlatformFieldModel,
+    PowerupModel,
+    RocketPowerupBehavior
+} from "./nodes";
 
 /**
  * # The Doodle Jump scene model
@@ -16,6 +22,11 @@ import {LabCatPlayerModel, PlatformFieldModel} from "./nodes";
 export class DoodleJumpSceneModel extends ASceneModel2D{
     player!: LabCatPlayerModel;
     field!: PlatformFieldModel;
+    effects!: EffectsParticleSystemModel;
+
+    /** The powerup Lab Cat is currently using (a collected rocket, say), and how long it has been active. */
+    activePowerup?: PowerupModel;
+    activeElapsed = 0;
 
     /** Highest height reached this game (the score), and the best over all games. */
     score: number = 0;
@@ -30,6 +41,8 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
     initAppState(appState: AppState){
         super.initAppState(appState);
         LabCatPlayerModel.SetAppState(appState);
+        EffectsParticleSystemModel.SetAppState(appState);
+        RocketPowerupBehavior.SetAppState(appState);
         // Custom content for the area below the canvas. It re-renders when `appState.updateComponents()` is called.
         appState.setReactGUIBottomContentFunction(()=>React.createElement(
             "div", {style: {padding: "6px 12px", fontSize: "1.2rem"}},
@@ -43,13 +56,18 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
     async PreloadAssets(): Promise<void> {
         await super.PreloadAssets();
         await LabCatPlayerModel.PreloadAssets();
+        await EffectsParticleSystemModel.PreloadAssets();
+        await RocketPowerupBehavior.PreloadAssets();
     }
 
     /** 3rd: build the scene. */
     async initScene(){
         this.field = new PlatformFieldModel();
+        this.effects = new EffectsParticleSystemModel();
+        this.field.effects = this.effects;
         this.player = new LabCatPlayerModel();
         this.addNode(this.field);
+        this.addNode(this.effects);
         this.addNode(this.player);
         this.restart();
     }
@@ -62,6 +80,11 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         // The pan/zoom mode may have turned the camera transform into a Mat3; PRSA is needed to move it.
         this.cameraModel.convertTransformToPRSA();
         this.cameraModel.prsa.position = V2(0, 0);
+        this.effects.clear();
+        // Restarting mid-flight: end the powerup properly so its sound stops.
+        this.activePowerup?.behavior?.onEnd(this.player);
+        this.activePowerup = undefined;
+        this.activeElapsed = 0;
         this.field.reset();
         // Start just above the starting platform (its top is at StartPlatformY + 0.25) so she falls onto it and bounces.
         this.player.resetTo(V2(0, PlatformFieldModel.StartPlatformY + 1.5));
@@ -76,10 +99,21 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
     /** Called every frame by the controller. */
     timeUpdate(t: number){
         if(this.gameOver){ return; }
+        // An active powerup acts before Lab Cat moves, so e.g. a rocket sets her velocity for this frame.
+        this.updateActivePowerup();
         this.player.timeUpdate(t);
         this.field.timeUpdate(t);
+        this.carryActivePowerup();
+        this.checkPowerupPickup();
 
         this.checkLanding();
+
+        // Particles: update them, and leave a sparkle trail at Lab Cat's feet while she is rising.
+        this.effects.timeUpdate(t);
+        // (While a powerup is active, its own particles replace the sparkles.)
+        if(this.player.velocity.y > 0 && !this.activePowerup){
+            this.effects.emitSparkleTrail(V2(this.player.prsa.position.x, this.player.feetY), this.effects.dt);
+        }
 
         // Camera: only ever moves up, and follows once Lab Cat passes the middle of the screen.
         const camera = this.cameraModel.prsa;
@@ -116,12 +150,54 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
             if(!p.visible){ continue; }
             const crossed = player.previousFeetY >= p.top && player.feetY <= p.top;
             if(crossed && x >= p.left && x <= p.right){
-                const speed = p.behavior.onLand(p, player, jumpSpeed);
+                const speed = p.behavior.onLand(p, player, jumpSpeed, this.field.world);
                 if(speed !== null){ player.jump(speed); }
                 return;
             }
         }
     }
+
+    /** Runs the active powerup's per-frame behavior, and ends it when its duration is over. */
+    updateActivePowerup(){
+        const powerup = this.activePowerup;
+        if(!powerup || !powerup.behavior){ return; }
+        const dt = this.effects.dt;
+        this.activeElapsed += dt;
+        if(this.activeElapsed >= powerup.behavior.duration){
+            powerup.behavior.onEnd(this.player);
+            powerup.hide();
+            this.activePowerup = undefined;
+        }else{
+            powerup.behavior.whileActive(this.player, this.effects, dt);
+        }
+    }
+
+    /** Keeps the active powerup's shape attached to Lab Cat. */
+    carryActivePowerup(){
+        const powerup = this.activePowerup;
+        if(powerup && powerup.behavior){
+            powerup.prsa.position = this.player.prsa.position.plus(powerup.behavior.carryOffset);
+        }
+    }
+
+    /** Collects an uncollected powerup that Lab Cat touches (within `PickupRadius`), if none is active. */
+    checkPowerupPickup(){
+        if(this.activePowerup){ return; }
+        for(const pu of this.field.powerups){
+            if(!pu.visible || pu.collected || !pu.behavior){ continue; }
+            if(pu.prsa.position.minus(this.player.prsa.position).L2() < DoodleJumpSceneModel.PickupRadius){
+                pu.collected = true;
+                pu.platform = undefined;
+                this.activePowerup = pu;
+                this.activeElapsed = 0;
+                pu.behavior.onCollect(this.player);
+                return;
+            }
+        }
+    }
+
+    /** How close (world units) Lab Cat's center must be to a powerup's center to collect it. */
+    static PickupRadius = 1.1;
 
     /** Recomputes the direction from which arrow keys are held. */
     updateDirection(){
