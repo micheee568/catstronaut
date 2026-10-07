@@ -22,9 +22,9 @@ import {AudioManager} from "../../../anigraph/audio/AAudioManager";
 export class LabCatPlayerModel extends ASVGLModel2D{
     /** Names of this node's control-panel entries. */
     static ControlKeys = {
-        Gravity: "DoodleGravity",
-        JumpSpeed: "DoodleJumpSpeed",
-        MoveSpeed: "DoodleMoveSpeed",
+        Gravity: "CatstronautGravity",
+        JumpSpeed: "CatstronautJumpSpeed",
+        MoveSpeed: "CatstronautMoveSpeed",
     }
 
     /** The world x beyond which Lab Cat wraps to the other side of the screen (the play field is [-HalfWidth, HalfWidth]). */

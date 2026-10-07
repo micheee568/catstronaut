@@ -1,7 +1,7 @@
 import React from "react";
 import {ASceneModel2D} from "../../anigraph/starter/Scene2D/ASceneModel2D";
 import {AppState, AssetManager, Color, GetAppState, V2, Vec2} from "../../anigraph";
-import {BiomeBanner, focusCanvas, GameOverPopup, HelpButton, HelpPopup, ScoreBar} from "./DoodleJumpOverlays";
+import {BiomeBanner, focusCanvas, GameOverPopup, HelpButton, HelpPopup, ScoreBar} from "./CatstronautOverlays";
 import {
     Biomes,
     EffectsParticleSystemModel,
@@ -14,7 +14,7 @@ import {
 } from "./nodes";
 
 /**
- * # The Doodle Jump scene model
+ * # The Cat-stronaut scene model
  *
  * Holds the game rules that involve *several* nodes: landing (player vs. platforms), the camera following the
  * player, the score, and game over. Everything a single node does by itself (gravity, wrapping, sliding) lives in
@@ -23,7 +23,7 @@ import {
  * Per frame (`timeUpdate`): update the nodes, check for a landing, move the camera up, recycle platforms, check
  * for game over.
  */
-export class DoodleJumpSceneModel extends ASceneModel2D{
+export class CatstronautSceneModel extends ASceneModel2D{
     player!: LabCatPlayerModel;
     field!: PlatformFieldModel;
     effects!: EffectsParticleSystemModel;
@@ -31,7 +31,7 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
     yarn!: YarnStrandModel;
 
     /** The name the space background image is stored under. */
-    static SpaceTextureName = "DoodleJumpSpace";
+    static SpaceTextureName = "CatstronautSpace";
 
     /** How much yarn the player can still draw, in world units. It recharges over time. */
     yarnInk: number = 0;
@@ -96,7 +96,7 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         await LabCatPlayerModel.PreloadAssets();
         await EffectsParticleSystemModel.PreloadAssets();
         await RocketPowerupBehavior.PreloadAssets();
-        await AssetManager.loadTexture("./images/SpaceBG.jpg", DoodleJumpSceneModel.SpaceTextureName);
+        await AssetManager.loadTexture("./images/SpaceBG.jpg", CatstronautSceneModel.SpaceTextureName);
     }
 
     /** 3rd: build the scene. */
@@ -309,7 +309,7 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         if(this.activePowerup){ return; }
         for(const pu of this.field.powerups){
             if(!pu.visible || pu.collected || !pu.behavior){ continue; }
-            if(pu.prsa.position.minus(this.player.prsa.position).L2() < DoodleJumpSceneModel.PickupRadius){
+            if(pu.prsa.position.minus(this.player.prsa.position).L2() < CatstronautSceneModel.PickupRadius){
                 pu.collected = true;
                 pu.platform = undefined;
                 this.activePowerup = pu;

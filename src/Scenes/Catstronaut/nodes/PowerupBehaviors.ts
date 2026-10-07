@@ -39,8 +39,8 @@ export abstract class PowerupBehavior{
 /** A rocket: Lab Cat flies straight up for a while, with flame and smoke pouring out below her. */
 export class RocketPowerupBehavior extends PowerupBehavior{
     static ControlKeys = {
-        Chance: "DoodleRocketChance",
-        Speed: "DoodleRocketSpeed",
+        Chance: "CatstronautRocketChance",
+        Speed: "CatstronautRocketSpeed",
     }
 
     /** The sound played once at launch. */

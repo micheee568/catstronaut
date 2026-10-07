@@ -7,7 +7,7 @@ import {EffectParticle} from "./EffectParticle";
 /** Most effect particles visible at once. The pool is reused, oldest first. */
 const N_PARTICLES = 600;
 /** The name the particle texture is stored under in the AssetManager. */
-const PARTICLE_TEXTURE_NAME = "DoodleEffectParticle";
+const PARTICLE_TEXTURE_NAME = "CatstronautEffectParticle";
 
 /**
  * # All of the game's particle effects
@@ -26,8 +26,8 @@ const PARTICLE_TEXTURE_NAME = "DoodleEffectParticle";
 @ASerializable("EffectsParticleSystemModel")
 export class EffectsParticleSystemModel extends AInstancedParticleSystemModel2D<EffectParticle>{
     static ControlKeys = {
-        SparkleRate: "DoodleSparkleRate",
-        DebrisCount: "DoodleDebrisCount",
+        SparkleRate: "CatstronautSparkleRate",
+        DebrisCount: "CatstronautDebrisCount",
     }
 
     /** Index of the next particle to reuse (cycles through the pool). */

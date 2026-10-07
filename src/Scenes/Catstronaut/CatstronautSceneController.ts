@@ -10,7 +10,7 @@ import {
     Color
 } from "../../anigraph";
 import {PolygonView2D} from "../../anigraph/starter/nodes/polygon2D";
-import {DoodleJumpSceneModel} from "./DoodleJumpSceneModel";
+import {CatstronautSceneModel} from "./CatstronautSceneModel";
 import {
     BrokenPieceModel,
     EffectsParticleSystemModel,
@@ -27,9 +27,9 @@ import {
 /**
  * The scene controller: pairs models with views and forwards keys to the scene model. It makes no game decisions.
  */
-export class DoodleJumpSceneController extends ASceneController2D{
-    get model(): DoodleJumpSceneModel{
-        return this._model as DoodleJumpSceneModel;
+export class CatstronautSceneController extends ASceneController2D{
+    get model(): CatstronautSceneModel{
+        return this._model as CatstronautSceneModel;
     }
 
     /** Light-blue sky. `super.initScene()` first: it sets the background to white. */
@@ -60,7 +60,7 @@ export class DoodleJumpSceneController extends ASceneController2D{
         if(this.model.inSpace === this.showingSpace){ return; }
         this.showingSpace = this.model.inSpace;
         if(this.showingSpace){
-            this.view.setBackgroundTexture(AssetManager.getTexture(DoodleJumpSceneModel.SpaceTextureName));
+            this.view.setBackgroundTexture(AssetManager.getTexture(CatstronautSceneModel.SpaceTextureName));
         }else{
             this.getThreeJSScene().background = null;   // remove the image, so the clear color shows
             this.setClearColor(Color.FromString("#cfeaff"));

@@ -1,4 +1,4 @@
-/* Styles for the Doodle Jump popups (see DoodleJumpOverlays.tsx). */
+/* Styles for the Cat-stronaut popups (see CatstronautOverlays.tsx). */
 
 /*
  * The popups are drawn inside the card that holds the canvas, which is position: relative.
@@ -7,12 +7,12 @@
  */
 
 /* Font for everything we draw: "Fredoka" is loaded in public/index.html; the rest are fallbacks. */
-.dj-popup, .dj-help-button, .dj-score {
+.cat-popup, .cat-help-button, .cat-score {
     font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
 }
 
 /* A white box centered over the canvas. */
-.dj-popup {
+.cat-popup {
     position: absolute;
     left: 50%;
     top: calc(33px + var(--canvas-side) / 2);
@@ -28,18 +28,18 @@
     border-radius: 16px;
 }
 
-.dj-popup h2 {
+.cat-popup h2 {
     margin: 0 0 8px;
     color: #388e3c;
 }
 
 /* A line of instructions. */
-.dj-popup p {
+.cat-popup p {
     margin: 6px 0;
 }
 
 /* A keyboard key such as "A" or "Space". */
-.dj-popup kbd {
+.cat-popup kbd {
     padding: 1px 7px;
     color: #333;
     background: #eee;
@@ -48,19 +48,19 @@
 }
 
 /* The platform legend: a block as wide as its longest line, centered, with the text left-aligned. */
-.dj-legend {
+.cat-legend {
     display: table;
     margin: 6px auto;
     text-align: left;
     font-size: 1rem;
 }
 
-.dj-legend-item {
+.cat-legend-item {
     margin: 4px 0;
 }
 
 /* The small colored bar in front of each label (its color is set in the component). */
-.dj-legend-platform {
+.cat-legend-platform {
     display: inline-block;
     width: 28px;
     height: 9px;
@@ -68,7 +68,7 @@
     border-radius: 3px;
 }
 
-.dj-popup button, .dj-help-button {
+.cat-popup button, .cat-help-button {
     color: white;
     font-family: inherit;
     font-weight: bold;
@@ -77,7 +77,7 @@
     cursor: pointer;
 }
 
-.dj-popup button {
+.cat-popup button {
     display: block;
     margin: 10px auto 0;
     padding: 6px 24px;
@@ -86,7 +86,7 @@
 }
 
 /* The round "?" button in the top-left corner of the canvas. */
-.dj-help-button {
+.cat-help-button {
     position: absolute;
     left: calc(50% - var(--canvas-side) / 2 + 12px);
     top: 45px;
@@ -98,13 +98,13 @@
 }
 
 /* The score line under the canvas. */
-.dj-score {
+.cat-score {
     padding: 6px 12px;
     font-size: 1.4rem;
 }
 
 /* The yarn meter next to the score: a small bar that empties as yarn is drawn. */
-.dj-ink {
+.cat-ink {
     display: inline-block;
     width: 120px;
     height: 14px;
@@ -115,14 +115,14 @@
     overflow: hidden;
 }
 
-.dj-ink-fill {
+.cat-ink-fill {
     display: block;
     height: 100%;
     background: #ff6fa5;
 }
 
 /* The "Entering ..." banner: centered at the top of the canvas, fading away over its 2 seconds. */
-.dj-banner {
+.cat-banner {
     position: absolute;
     left: 50%;
     top: 100px;
@@ -135,10 +135,10 @@
     color: white;
     background: rgba(0, 0, 0, 0.45);
     border-radius: 12px;
-    animation: dj-banner-fade 2s forwards;
+    animation: cat-banner-fade 2s forwards;
 }
 
-@keyframes dj-banner-fade {
+@keyframes cat-banner-fade {
     0%, 70% { opacity: 1; }
     100% { opacity: 0; }
 }
