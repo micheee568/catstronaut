@@ -1,0 +1,104 @@
+/* Styles for the Doodle Jump popups (see DoodleJumpOverlays.tsx). */
+
+/*
+ * The popups are drawn inside the card that holds the canvas, which is position: relative.
+ * --canvas-side is the side of the square canvas (set in Component/style.ts), and the canvas
+ * starts 33px below the top of the card.
+ */
+
+/* Font for everything we draw: "Fredoka" is loaded in public/index.html; the rest are fallbacks. */
+.dj-popup, .dj-help-button, .dj-score {
+    font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+}
+
+/* A white box centered over the canvas. */
+.dj-popup {
+    position: absolute;
+    left: 50%;
+    top: calc(33px + var(--canvas-side) / 2);
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    padding: 20px 30px;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: normal;
+    color: #333;
+    background: white;
+    border: 4px solid #4caf50;
+    border-radius: 16px;
+}
+
+.dj-popup h2 {
+    margin: 0 0 8px;
+    color: #388e3c;
+}
+
+/* A line of instructions. */
+.dj-popup p {
+    margin: 6px 0;
+}
+
+/* A keyboard key such as "A" or "Space". */
+.dj-popup kbd {
+    padding: 1px 7px;
+    color: #333;
+    background: #eee;
+    border: 2px solid #aaa;
+    border-radius: 6px;
+}
+
+/* The platform legend: a block as wide as its longest line, centered, with the text left-aligned. */
+.dj-legend {
+    display: table;
+    margin: 6px auto;
+    text-align: left;
+    font-size: 1rem;
+}
+
+.dj-legend-item {
+    margin: 4px 0;
+}
+
+/* The small colored bar in front of each label (its color is set in the component). */
+.dj-legend-platform {
+    display: inline-block;
+    width: 28px;
+    height: 9px;
+    margin-right: 10px;
+    border-radius: 3px;
+}
+
+.dj-popup button, .dj-help-button {
+    color: white;
+    font-family: inherit;
+    font-weight: bold;
+    background: #4caf50;
+    border: none;
+    cursor: pointer;
+}
+
+.dj-popup button {
+    display: block;
+    margin: 10px auto 0;
+    padding: 6px 24px;
+    font-size: 1.3rem;
+    border-radius: 10px;
+}
+
+/* The round "?" button in the top-left corner of the canvas. */
+.dj-help-button {
+    position: absolute;
+    left: calc(50% - var(--canvas-side) / 2 + 12px);
+    top: 45px;
+    z-index: 11;
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+    border-radius: 50%;
+}
+
+/* The score line under the canvas. */
+.dj-score {
+    padding: 6px 12px;
+    font-size: 1.4rem;
+}

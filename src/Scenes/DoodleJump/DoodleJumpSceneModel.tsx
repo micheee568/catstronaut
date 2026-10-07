@@ -1,6 +1,7 @@
 import React from "react";
 import {ASceneModel2D} from "../../anigraph/starter/Scene2D/ASceneModel2D";
 import {AppState, GetAppState, V2} from "../../anigraph";
+import {focusCanvas, GameOverPopup, HelpButton, HelpPopup, ScoreBar} from "./DoodleJumpOverlays";
 import {
     EffectsParticleSystemModel,
     LabCatPlayerModel,
@@ -33,6 +34,9 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
     best: number = 0;
     gameOver: boolean = false;
 
+    /** Whether the instructions popup is showing. It starts open, and the game is paused while it is. */
+    showHelp: boolean = true;
+
     /** Held-key state, so pressing left then right (and releasing one) behaves sensibly. */
     leftHeld = false;
     rightHeld = false;
@@ -43,53 +47,30 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         LabCatPlayerModel.SetAppState(appState);
         EffectsParticleSystemModel.SetAppState(appState);
         RocketPowerupBehavior.SetAppState(appState);
-        // Custom content for the area below the canvas. It re-renders when `appState.updateComponents()` is called.
-        appState.setReactGUIBottomContentFunction(()=>React.createElement(
-            "div", {style: {padding: "6px 12px", fontSize: "1.2rem"}},
-            `Score ${this.score}   Best ${this.best}   (←/→ or A/D to move, R to restart)`
+        // The score under the canvas. It re-renders when `appState.updateComponents()` is called.
+        appState.setReactGUIBottomContentFunction(()=><ScoreBar score={this.score} best={this.best}/>);
+        // The popups over the canvas. The "?" button is always there. The instructions show when the game opens and
+        // whenever "?" is clicked, and the game-over popup shows after a fall.
+        appState.setReactGUIContentFunction(()=>(
+            <>
+                <HelpButton onClick={()=>this.setShowHelp(!this.showHelp)}/>
+                {this.showHelp && <HelpPopup onClose={()=>this.setShowHelp(false)}/>}
+                {this.gameOver && !this.showHelp && (
+                    <GameOverPopup score={this.score} best={this.best} onRestart={()=>{
+                        this.restart();
+                        focusCanvas();
+                    }}/>
+                )}
+            </>
         ));
-        // The game-over popup, drawn over the middle of the canvas. It lives in the top GUI area (inside the card
-        // that holds the canvas), and only exists while the game is over.
-        appState.setReactGUIContentFunction(()=>this.gameOver ? this.renderGameOverPopup() : null);
     }
 
-    /**
-     * The game-over popup: a small panel with the score, the best score and a restart button. It is positioned
-     * over the middle of the square canvas (`--canvas-side` is the canvas's side, defined in `Component/style.ts`).
-     */
-    renderGameOverPopup(){
-        const h = React.createElement;
-        return h("div", {
-                style: {
-                    position: "absolute",
-                    left: "50%",
-                    top: "calc(33px + var(--canvas-side) / 2)",
-                    transform: "translate(-50%, -50%)",
-                    zIndex: 10,
-                    minWidth: "220px",
-                    padding: "20px 28px",
-                    textAlign: "center",
-                    fontSize: "1rem",
-                    fontWeight: "normal",
-                    color: "#222",
-                    background: "rgba(255, 255, 255, 0.95)",
-                    border: "2px solid #4caf50",
-                    borderRadius: "12px",
-                    boxShadow: "0 4px 16px rgba(0, 0, 0, 0.3)",
-                }
-            },
-            h("div", {style: {fontSize: "1.6rem", fontWeight: "bold", marginBottom: "8px"}}, "Game over!"),
-            h("div", {style: {fontSize: "1.2rem"}}, `Score: ${this.score}`),
-            h("div", {style: {marginBottom: "14px"}}, `Best: ${this.best}`),
-            h("button", {
-                className: "btn btn-success",
-                onClick: ()=>{
-                    this.restart();
-                    // The button took keyboard focus; give it back to the canvas so the arrow keys work again.
-                    (document.querySelector(".anigraphcontainer canvas") as HTMLElement | null)?.focus();
-                }
-            }, "Restart")
-        );
+    /** Shows or hides the instructions. The game is paused while they are showing. */
+    setShowHelp(show: boolean){
+        this.showHelp = show;
+        GetAppState().updateComponents();
+        // The buttons took keyboard focus; give it back to the canvas so the keys keep working.
+        focusCanvas();
     }
 
     /** 2nd: load files. */
@@ -138,7 +119,7 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
 
     /** Called every frame by the controller. */
     timeUpdate(t: number){
-        if(this.gameOver){ return; }
+        if(this.gameOver || this.showHelp){ return; }
         // An active powerup acts before Lab Cat moves, so e.g. a rocket sets her velocity for this frame.
         this.updateActivePowerup();
         this.player.timeUpdate(t);
@@ -245,10 +226,16 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
     }
 
     onKeyDown(key: string){
+        // While the instructions are up, the keys only close them (or toggle them with "?").
+        if(this.showHelp){
+            if(["escape", "enter", " ", "?", "/", "h"].includes(key.toLowerCase())){ this.setShowHelp(false); }
+            return;
+        }
         switch(key.toLowerCase()){
             case "arrowleft": case "a": this.leftHeld = true; break;
             case "arrowright": case "d": this.rightHeld = true; break;
             case "r": case " ": this.restart(); return;
+            case "?": case "/": case "h": this.setShowHelp(true); return;
         }
         this.updateDirection();
     }
