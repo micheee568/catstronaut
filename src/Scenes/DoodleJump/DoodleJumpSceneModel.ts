@@ -46,10 +46,50 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         // Custom content for the area below the canvas. It re-renders when `appState.updateComponents()` is called.
         appState.setReactGUIBottomContentFunction(()=>React.createElement(
             "div", {style: {padding: "6px 12px", fontSize: "1.2rem"}},
-            this.gameOver
-                ? `Game over! Score ${this.score} (best ${this.best}). Press R or Space to restart.`
-                : `Score ${this.score}   Best ${this.best}   (←/→ or A/D to move)`
+            `Score ${this.score}   Best ${this.best}   (←/→ or A/D to move, R to restart)`
         ));
+        // The game-over popup, drawn over the middle of the canvas. It lives in the top GUI area (inside the card
+        // that holds the canvas), and only exists while the game is over.
+        appState.setReactGUIContentFunction(()=>this.gameOver ? this.renderGameOverPopup() : null);
+    }
+
+    /**
+     * The game-over popup: a small panel with the score, the best score and a restart button. It is positioned
+     * over the middle of the square canvas (`--canvas-side` is the canvas's side, defined in `Component/style.ts`).
+     */
+    renderGameOverPopup(){
+        const h = React.createElement;
+        return h("div", {
+                style: {
+                    position: "absolute",
+                    left: "50%",
+                    top: "calc(33px + var(--canvas-side) / 2)",
+                    transform: "translate(-50%, -50%)",
+                    zIndex: 10,
+                    minWidth: "220px",
+                    padding: "20px 28px",
+                    textAlign: "center",
+                    fontSize: "1rem",
+                    fontWeight: "normal",
+                    color: "#222",
+                    background: "rgba(255, 255, 255, 0.95)",
+                    border: "2px solid #4caf50",
+                    borderRadius: "12px",
+                    boxShadow: "0 4px 16px rgba(0, 0, 0, 0.3)",
+                }
+            },
+            h("div", {style: {fontSize: "1.6rem", fontWeight: "bold", marginBottom: "8px"}}, "Game over!"),
+            h("div", {style: {fontSize: "1.2rem"}}, `Score: ${this.score}`),
+            h("div", {style: {marginBottom: "14px"}}, `Best: ${this.best}`),
+            h("button", {
+                className: "btn btn-success",
+                onClick: ()=>{
+                    this.restart();
+                    // The button took keyboard focus; give it back to the canvas so the arrow keys work again.
+                    (document.querySelector(".anigraphcontainer canvas") as HTMLElement | null)?.focus();
+                }
+            }, "Restart")
+        );
     }
 
     /** 2nd: load files. */

@@ -42,7 +42,7 @@ interface PowerupKind{
 @ASerializable("PlatformFieldModel")
 export class PlatformFieldModel extends AGroupNodeModel2D{
     /** How many platforms exist. Must cover the screen: visible height (20) / typical gap (~2.5) plus slack. */
-    static PoolSize = 14;
+    static PoolSize = 16;
 
     /**
      * The table of platform kinds. **Add new kinds here** (see `PlatformBehaviors.ts`).
@@ -63,7 +63,7 @@ export class PlatformFieldModel extends AGroupNodeModel2D{
     static PowerupPoolSize = 2;
     static BrokenPairPoolSize = 4;
 
-    /** Smallest and largest vertical gap between platforms. The largest must stay below the jump height (~4.3). */
+    /** Smallest and largest vertical gap between platforms. `place` also caps the largest at 85% of the current jump height. */
     static MinGap = 1.6;
     static MaxGap = 3.6;
 
@@ -128,13 +128,76 @@ export class PlatformFieldModel extends AGroupNodeModel2D{
         return allowed[0].make();
     }
 
-    /** Puts `platform` at a random x, a random gap above the highest platform, with a random behavior. */
+    /**
+     * X of the last platform that Lab Cat can reliably stand on (a normal one), and whether the next platform has to
+     * allow for a moving one. A moving platform could carry Lab Cat anywhere across the screen, so after one the
+     * next platform is placed close and near the middle (`chainUncertain`).
+     * Together with `highestY` these describe the "chain" of platforms that makes every game beatable.
+     */
+    chainX = 0;
+    chainUncertain = false;
+
+    /** How much of her full horizontal speed the placement rules assume Lab Cat uses (the rest is slack for the player). */
+    static ReachComfort = 0.6;
+
+    /** The height of a jump with the current physics sliders (v²/2g). */
+    static JumpHeight(): number {
+        const appState = GetAppState();
+        const v: number = appState.getState(LabCatPlayerModel.ControlKeys.JumpSpeed);
+        const g: number = appState.getState(LabCatPlayerModel.ControlKeys.Gravity);
+        return v*v/(2*g);
+    }
+
+    /**
+     * How far sideways (center to center) Lab Cat can comfortably get while climbing `gap`: she keeps moving
+     * sideways until she comes down to the platform's height, plus half of the platform's width. Uses the current
+     * sliders, so changing gravity or jump speed can't make the game unbeatable.
+     */
+    static Reach(gap: number): number {
+        const appState = GetAppState();
+        const v: number = appState.getState(LabCatPlayerModel.ControlKeys.JumpSpeed);
+        const g: number = appState.getState(LabCatPlayerModel.ControlKeys.Gravity);
+        const speed: number = appState.getState(LabCatPlayerModel.ControlKeys.MoveSpeed);
+        const airTime = (v + Math.sqrt(Math.max(0, v*v - 2*g*gap)))/g;   // time until she is back down at height `gap`
+        return PlatformModel.Width/2 + PlatformFieldModel.ReachComfort*speed*airTime;
+    }
+
+    /**
+     * Puts `platform` at a random spot that is always reachable, with a random behavior.
+     *
+     * Every game must be beatable, so placement follows one rule: there is always a chain of reliable platforms,
+     * each within a jump of the previous one (not higher than 85% of the jump height, and not further to the side
+     * than `Reach`). Platforms that can't be relied on are never part of the chain:
+     * - a **breaking** platform gives no bounce, so it is only a decoy beside the chain (it doesn't raise `highestY`);
+     * - a **moving** platform is part of the chain, but since Lab Cat could land anywhere on it, the next platform
+     *   is then placed at the smallest gap and near the middle of the screen.
+     */
     place(platform: PlatformModel, behavior?: PlatformBehavior){
-        const gap = PlatformFieldModel.MinGap + Math.random()*(PlatformFieldModel.MaxGap - PlatformFieldModel.MinGap);
-        this.highestY += gap;
+        const maxGap = Math.min(PlatformFieldModel.MaxGap, 0.85*PlatformFieldModel.JumpHeight());
+        const minGap = Math.min(PlatformFieldModel.MinGap, maxGap);
+        const gap = this.chainUncertain ? minGap : minGap + Math.random()*(maxGap - minGap);
+        const y = this.highestY + gap;
+        const chosen = behavior ?? PlatformFieldModel.ChooseBehavior(y);
+        const isDecoy = chosen instanceof BreakingPlatformBehavior;
+
         const w = LabCatPlayerModel.HalfWidth - PlatformModel.Width/2;
-        platform.prsa.position = V2((Math.random()*2 - 1)*w, this.highestY);
-        platform.setBehavior(behavior ?? PlatformFieldModel.ChooseBehavior(this.highestY));
+        const reach = PlatformFieldModel.Reach(gap);
+        let x = 0;
+        for(let attempt=0; attempt<5; attempt++){
+            x = this.chainUncertain
+                ? (Math.random()*2 - 1)*w/2
+                : Math.max(-w, Math.min(w, this.chainX + (Math.random()*2 - 1)*reach));
+            // A decoy keeps away from the chain, so it can't sit on top of the next reliable platform.
+            if(!isDecoy || Math.abs(x - this.chainX) > PlatformModel.Width + 0.3){ break; }
+        }
+        platform.prsa.position = V2(x, y);
+
+        if(!isDecoy){
+            this.highestY = y;
+            this.chainUncertain = chosen instanceof MovingPlatformBehavior;
+            if(!this.chainUncertain){ this.chainX = x; }
+        }
+        platform.setBehavior(chosen);
         this.updatePowerupsFor(platform);
     }
 
@@ -180,6 +243,8 @@ export class PlatformFieldModel extends AGroupNodeModel2D{
                 p.prsa.position = V2(0, PlatformFieldModel.StartPlatformY);
                 p.setBehavior(new NormalPlatformBehavior());
                 this.highestY = PlatformFieldModel.StartPlatformY;
+                this.chainX = 0;
+                this.chainUncertain = false;
             }else{
                 this.place(p);
             }

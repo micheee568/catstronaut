@@ -54,13 +54,14 @@ const cardLayoutStyles = css`
     text-align: center;
   }
   .card{
+    /* Side of the square canvas; defined here so overlays drawn in the card header can use it too. */
+    --canvas-side: min(95vw, calc(100vh - 130px));
     height: 90%;
     border: none;
   }
   /* The canvas is a square sized to fit the viewport (leaving room for the header and the text below the canvas),
      so the whole game is visible without scrolling. It is centered horizontally. */
   .anigraphcontainer{
-    --canvas-side: min(95vw, calc(100vh - 130px));
     width: var(--canvas-side);
     height: var(--canvas-side);
     max-width: none;
