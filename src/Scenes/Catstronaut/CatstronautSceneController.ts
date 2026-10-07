@@ -1,4 +1,4 @@
-import {ASceneController2D} from "../../anigraph/starter/Scene2D/ASceneController2D";
+import {ASceneController2D} from "../../anigraph/starter/Scene2D";
 import {
     ADragInteraction,
     AInteractionEvent,
@@ -24,21 +24,16 @@ import {
     YarnStrandModel
 } from "./nodes";
 
-/**
- * The scene controller: pairs models with views and forwards keys to the scene model. It makes no game decisions.
- */
 export class CatstronautSceneController extends ASceneController2D{
     get model(): CatstronautSceneModel{
         return this._model as CatstronautSceneModel;
     }
 
-    /** Light-blue sky. `super.initScene()` first: it sets the background to white. */
     async initScene(){
         await super.initScene();
         this.setClearColor(Color.FromString("#cfeaff"));
     }
 
-    /** One view per model class (specs don't apply to subclasses that have their own label). */
     initModelViewSpecs(){
         super.initModelViewSpecs();
         this.addModelViewSpec(PlatformFieldModel, AGroupNodeView);
@@ -51,10 +46,9 @@ export class CatstronautSceneController extends ASceneController2D{
         this.addModelViewSpec(YarnStrandModel, YarnLineView);
     }
 
-    /** Whether the space image is currently the background (so it is only changed when that changes). */
+    /** Whether the space image is currently the background */
     showingSpace = false;
 
-    /** Each frame, after the scene model updates: show the space image once the screen is all space, else the clear color. */
     timeUpdate(){
         super.timeUpdate();
         if(this.model.inSpace === this.showingSpace){ return; }
@@ -67,7 +61,6 @@ export class CatstronautSceneController extends ASceneController2D{
         }
     }
 
-    /** A "Main" mode that forwards key presses; clicking the canvas gives it keyboard focus. */
     initInteractions(){
         super.initInteractions();
         this.createNewInteractionMode(
@@ -82,7 +75,7 @@ export class CatstronautSceneController extends ASceneController2D{
                 onClick: (event: AInteractionEvent)=>{
                     this.eventTarget.focus();
                 },
-                // Dragging draws a strand of yarn. The cursor is converted to world coordinates (this accounts for the camera).
+                // yarn drawing
                 onDragStart: (event: AInteractionEvent, interaction: ADragInteraction)=>{
                     const cursor = this.getWorldCoordinatesOfCursorEvent(event);
                     if(cursor){ this.model.onYarnStart(cursor); }

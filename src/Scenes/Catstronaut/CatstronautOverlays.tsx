@@ -8,12 +8,10 @@ import "./Catstronaut.css";
  * button is clicked. The styling is in `Catstronaut.css`.
  */
 
-/** Gives keyboard focus back to the canvas. Clicking a button takes it away, and the arrow keys need it. */
 export function focusCanvas(){
     (document.querySelector(".anigraphcontainer canvas") as HTMLElement | null)?.focus();
 }
 
-/** One line of the platform legend: a small bar in the platform's color, then what it does. */
 function LegendItem(props: {color: string, label: string}){
     return (
         <div className="cat-legend-item">
@@ -23,7 +21,6 @@ function LegendItem(props: {color: string, label: string}){
     );
 }
 
-/** The instructions popup. `onClose` is called by its button. */
 export function HelpPopup(props: {onClose: ()=>void}){
     return (
         <div className="cat-popup">
@@ -44,12 +41,10 @@ export function HelpPopup(props: {onClose: ()=>void}){
     );
 }
 
-/** The round "?" button in the corner of the canvas. `onClick` shows the instructions. */
 export function HelpButton(props: {onClick: ()=>void}){
     return <button className="cat-help-button" title="How to play" onClick={props.onClick}>?</button>;
 }
 
-/** The game-over popup: the score, the best score and a restart button. */
 export function GameOverPopup(props: {score: number, best: number, onRestart: ()=>void}){
     return (
         <div className="cat-popup">
@@ -61,7 +56,6 @@ export function GameOverPopup(props: {score: number, best: number, onRestart: ()
     );
 }
 
-/** The score line under the canvas, with a bar showing how much yarn is left (`ink` is from 0 to 1). */
 export function ScoreBar(props: {score: number, best: number, ink: number}){
     return (
         <div className="cat-score">
@@ -73,7 +67,6 @@ export function ScoreBar(props: {score: number, best: number, ink: number}){
     );
 }
 
-/** The banner at the top of the canvas that announces a new biome. */
 export function BiomeBanner(props: {text: string}){
     return <div className="cat-banner">{props.text}</div>;
 }

@@ -1,12 +1,9 @@
-/* Styles for the Cat-stronaut popups (see CatstronautOverlays.tsx). */
-
 /*
  * The popups are drawn inside the card that holds the canvas, which is position: relative.
  * --canvas-side is the side of the square canvas (set in Component/style.ts), and the canvas
  * starts 33px below the top of the card.
  */
 
-/* Font for everything we draw: "Fredoka" is loaded in public/index.html; the rest are fallbacks. */
 .cat-popup, .cat-help-button, .cat-score {
     font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
 }
