@@ -46,13 +46,26 @@ const cardLayoutStyles = css`
   #transformationviewer-main{
     width: 95%;
   }
+  /* Use the full page width (instead of Bootstrap's col-10) so the square canvas is centered on the screen. */
+  .anigraph-component-container{
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+  }
   .card{
     height: 90%;
     border: none;
   }
+  /* The canvas is a square sized to fit the viewport (leaving room for the header and the text below the canvas),
+     so the whole game is visible without scrolling. It is centered horizontally. */
   .anigraphcontainer{
-    max-height: 95%;
-    max-width: 95%;
+    --canvas-side: min(95vw, calc(100vh - 130px));
+    width: var(--canvas-side);
+    height: var(--canvas-side);
+    max-width: none;
+    max-height: none;
+    margin: 0 auto;
     aspect-ratio: 1;
     border: black;
     border-radius: 3px;
