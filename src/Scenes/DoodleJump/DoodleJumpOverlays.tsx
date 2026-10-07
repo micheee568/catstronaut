@@ -30,6 +30,7 @@ export function HelpPopup(props: {onClose: ()=>void}){
             <h2>How to play</h2>
             <p>Move: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></p>
             <p>Restart: <kbd>R</kbd> or <kbd>Space</kbd></p>
+            <p>Draw yarn: drag the mouse. Lab Cat bounces off it once.</p>
             <p>Show this help: <kbd>?</kbd></p>
             <p>Lab Cat bounces by herself. Climb as high as you can and don't fall!</p>
             <div className="dj-legend">
@@ -60,7 +61,19 @@ export function GameOverPopup(props: {score: number, best: number, onRestart: ()
     );
 }
 
-/** The score line under the canvas. */
-export function ScoreBar(props: {score: number, best: number}){
-    return <div className="dj-score">Score {props.score} &nbsp; Best {props.best}</div>;
+/** The score line under the canvas, with a bar showing how much yarn is left (`ink` is from 0 to 1). */
+export function ScoreBar(props: {score: number, best: number, ink: number}){
+    return (
+        <div className="dj-score">
+            Score {props.score} &nbsp; Best {props.best} &nbsp; Yarn
+            <span className="dj-ink">
+                <span className="dj-ink-fill" style={{width: Math.round(100*props.ink) + "%"}}></span>
+            </span>
+        </div>
+    );
+}
+
+/** The banner at the top of the canvas that announces a new biome. */
+export function BiomeBanner(props: {text: string}){
+    return <div className="dj-banner">{props.text}</div>;
 }

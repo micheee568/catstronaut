@@ -1,13 +1,16 @@
 import React from "react";
 import {ASceneModel2D} from "../../anigraph/starter/Scene2D/ASceneModel2D";
-import {AppState, GetAppState, V2} from "../../anigraph";
-import {focusCanvas, GameOverPopup, HelpButton, HelpPopup, ScoreBar} from "./DoodleJumpOverlays";
+import {AppState, AssetManager, Color, GetAppState, V2, Vec2} from "../../anigraph";
+import {BiomeBanner, focusCanvas, GameOverPopup, HelpButton, HelpPopup, ScoreBar} from "./DoodleJumpOverlays";
 import {
+    Biomes,
     EffectsParticleSystemModel,
     LabCatPlayerModel,
     PlatformFieldModel,
     PowerupModel,
-    RocketPowerupBehavior
+    RocketPowerupBehavior,
+    SkyBackdropModel,
+    YarnStrandModel
 } from "./nodes";
 
 /**
@@ -24,6 +27,18 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
     player!: LabCatPlayerModel;
     field!: PlatformFieldModel;
     effects!: EffectsParticleSystemModel;
+    sky!: SkyBackdropModel;
+    yarn!: YarnStrandModel;
+
+    /** The name the space background image is stored under. */
+    static SpaceTextureName = "DoodleJumpSpace";
+
+    /** How much yarn the player can still draw, in world units. It recharges over time. */
+    yarnInk: number = 0;
+
+    /** The biome Lab Cat is in, and the text of the "entering ..." banner (empty when no banner is showing). */
+    biomeName: string = "";
+    bannerText: string = "";
 
     /** The powerup Lab Cat is currently using (a collected rocket, say), and how long it has been active. */
     activePowerup?: PowerupModel;
@@ -47,12 +62,14 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         LabCatPlayerModel.SetAppState(appState);
         EffectsParticleSystemModel.SetAppState(appState);
         RocketPowerupBehavior.SetAppState(appState);
+        YarnStrandModel.SetAppState(appState);
         // The score under the canvas. It re-renders when `appState.updateComponents()` is called.
-        appState.setReactGUIBottomContentFunction(()=><ScoreBar score={this.score} best={this.best}/>);
+        appState.setReactGUIBottomContentFunction(()=><ScoreBar score={this.score} best={this.best} ink={this.yarnInk/this.maxInk}/>);
         // The popups over the canvas. The "?" button is always there. The instructions show when the game opens and
         // whenever "?" is clicked, and the game-over popup shows after a fall.
         appState.setReactGUIContentFunction(()=>(
             <>
+                {this.bannerText && !this.showHelp && <BiomeBanner text={this.bannerText}/>}
                 <HelpButton onClick={()=>this.setShowHelp(!this.showHelp)}/>
                 {this.showHelp && <HelpPopup onClose={()=>this.setShowHelp(false)}/>}
                 {this.gameOver && !this.showHelp && (
@@ -79,16 +96,22 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         await LabCatPlayerModel.PreloadAssets();
         await EffectsParticleSystemModel.PreloadAssets();
         await RocketPowerupBehavior.PreloadAssets();
+        await AssetManager.loadTexture("./images/SpaceBG.jpg", DoodleJumpSceneModel.SpaceTextureName);
     }
 
     /** 3rd: build the scene. */
     async initScene(){
+        // The sky is added first so it is drawn behind everything.
+        this.sky = new SkyBackdropModel();
+        this.addNode(this.sky);
         this.field = new PlatformFieldModel();
         this.effects = new EffectsParticleSystemModel();
         this.field.effects = this.effects;
         this.player = new LabCatPlayerModel();
         this.addNode(this.field);
         this.addNode(this.effects);
+        this.yarn = new YarnStrandModel();
+        this.addNode(this.yarn);
         this.addNode(this.player);
         this.restart();
     }
@@ -107,9 +130,41 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
         this.activePowerup = undefined;
         this.activeElapsed = 0;
         this.field.reset();
+        this.yarn.snap();
+        this.yarnInk = this.maxInk;
+        this.sky.followCamera(0);
+        this.setBiome(Biomes.At(0).name);
         // Start just above the starting platform (its top is at StartPlatformY + 0.25) so she falls onto it and bounces.
         this.player.resetTo(V2(0, PlatformFieldModel.StartPlatformY + 1.5));
         GetAppState().updateComponents();
+    }
+
+    /** The most yarn the player can have (a control-panel slider). */
+    get maxInk(): number {
+        return GetAppState().getState(YarnStrandModel.ControlKeys.MaxInk);
+    }
+
+    /** True once the screen is entirely space, so the controller shows the space image instead of the sky. */
+    get inSpace(): boolean {
+        return this.sky.inSpace;
+    }
+
+    /**
+     * Remembers the biome Lab Cat is in. When it changes (not at the start of a game), the "entering ..." banner
+     * shows for two seconds.
+     */
+    setBiome(name: string, announce: boolean = false){
+        if(name === this.biomeName){ return; }
+        this.biomeName = name;
+        if(!announce){ return; }
+        this.bannerText = "Entering " + name;
+        GetAppState().updateComponents();
+        setTimeout(()=>{
+            if(this.bannerText === "Entering " + name){
+                this.bannerText = "";
+                GetAppState().updateComponents();
+            }
+        }, 2000);
     }
 
     /** The world y of the bottom edge of the screen (the camera is centered; it sees `sceneScale` up and down). */
@@ -136,10 +191,21 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
             this.effects.emitSparkleTrail(V2(this.player.prsa.position.x, this.player.feetY), this.effects.dt);
         }
 
+        // Yarn: the ink slowly refills.
+        this.yarnInk = Math.min(this.maxInk, this.yarnInk + this.effects.dt*GetAppState().getState(YarnStrandModel.ControlKeys.InkRecharge));
+        this.updateInkDisplay();
+
         // Camera: only ever moves up, and follows once Lab Cat passes the middle of the screen.
         const camera = this.cameraModel.prsa;
         if(this.player.prsa.position.y > camera.position.y){
             camera.position = V2(0, this.player.prsa.position.y);
+        }
+        // The sky follows the camera and changes color with height; a new biome gets a banner.
+        this.sky.followCamera(camera.position.y);
+        this.setBiome(Biomes.At(camera.position.y).name, true);
+        // A strand that has fallen off the bottom of the screen is gone.
+        if(this.yarn.status !== "hidden" && this.yarn.highestY < this.viewBottom){
+            this.yarn.snap();
         }
 
         this.field.recycleBelow(this.viewBottom);
@@ -176,6 +242,43 @@ export class DoodleJumpSceneModel extends ASceneModel2D{
                 return;
             }
         }
+        // No platform was landed on: she may land on the yarn instead. The yarn bounces her once, then snaps.
+        const yarnY = this.yarn.surfaceYAt(x);
+        if(yarnY !== undefined && player.previousFeetY >= yarnY && player.feetY <= yarnY){
+            player.jump(jumpSpeed);
+            this.effects.emitDebris(V2(x, yarnY), 1.5, Color.FromString("#ff6fa5"));
+            this.yarn.snap();
+        }
+    }
+
+    /** The ink percentage the yarn meter last showed. The meter is only redrawn when this changes. */
+    shownInkPercent: number = 100;
+
+    /** Redraws the yarn meter if the ink has changed by a whole percent since it was last drawn. */
+    updateInkDisplay(){
+        const percent = Math.round(100*this.yarnInk/this.maxInk);
+        if(percent !== this.shownInkPercent){
+            this.shownInkPercent = percent;
+            GetAppState().updateComponents();
+        }
+    }
+
+    /** The mouse was pressed at `point` (world coordinates): start drawing a strand, if there is any ink. */
+    onYarnStart(point: Vec2){
+        if(this.showHelp || this.gameOver || this.yarnInk <= 0){ return; }
+        this.yarn.begin(point);
+    }
+
+    /** The mouse moved while pressed: extend the strand, spending ink for the length added. */
+    onYarnMove(point: Vec2){
+        if(this.showHelp || this.gameOver){ return; }
+        this.yarnInk -= this.yarn.extend(point, this.yarnInk);
+        this.updateInkDisplay();
+    }
+
+    /** The mouse was released: the strand is finished. */
+    onYarnEnd(){
+        this.yarn.finish();
     }
 
     /** Runs the active powerup's per-frame behavior, and ends it when its duration is over. */

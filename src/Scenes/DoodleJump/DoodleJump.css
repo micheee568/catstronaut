@@ -102,3 +102,43 @@
     padding: 6px 12px;
     font-size: 1.4rem;
 }
+
+/* The yarn meter next to the score: a small bar that empties as yarn is drawn. */
+.dj-ink {
+    display: inline-block;
+    width: 120px;
+    height: 14px;
+    margin-left: 8px;
+    vertical-align: middle;
+    background: #ddd;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.dj-ink-fill {
+    display: block;
+    height: 100%;
+    background: #ff6fa5;
+}
+
+/* The "Entering ..." banner: centered at the top of the canvas, fading away over its 2 seconds. */
+.dj-banner {
+    position: absolute;
+    left: 50%;
+    top: 100px;
+    transform: translateX(-50%);
+    z-index: 9;
+    padding: 6px 22px;
+    font-family: 'Fredoka', 'Trebuchet MS', sans-serif;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: white;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 12px;
+    animation: dj-banner-fade 2s forwards;
+}
+
+@keyframes dj-banner-fade {
+    0%, 70% { opacity: 1; }
+    100% { opacity: 0; }
+}

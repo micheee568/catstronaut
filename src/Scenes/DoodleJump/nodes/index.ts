@@ -8,3 +8,7 @@ export * from "./LabCatPlayerModel";
 export * from "./EffectParticle";
 export * from "./EffectsParticleSystemModel";
 export * from "./EffectsParticleSystemView";
+export * from "./Biomes";
+export * from "./SkyBackdropModel";
+export * from "./YarnStrandModel";
+export * from "./YarnLineView";
