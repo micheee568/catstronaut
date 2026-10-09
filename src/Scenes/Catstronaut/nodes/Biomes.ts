@@ -16,7 +16,7 @@ export class Biomes {
         {name: "Space", minHeight: 180, color: Color.FromString("#0b0b1e")},
     ];
 
-    /** How far below a biome's start its color starts blending into the next biome's. */
+    /** How far below a biome's color starts blending into the next biome's color */
     static BlendBand = 20;
 
     static BiomeAt(height: number): Biome {

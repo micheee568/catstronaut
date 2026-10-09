@@ -4,7 +4,7 @@ import {PlatformBehavior} from "./PlatformBehaviors";
 
 /**
  * One reusable rectangle. Which *kind* of platform it is is decided entirely by its
- * `behavior` object, so the same model class and vie wdraws every kind, and a platform
+ * `behavior` object, so the same model class and view draws every kind, and a platform
  * can be recycled as a different kind at any time.
  */
 @ASerializable("PlatformModel")

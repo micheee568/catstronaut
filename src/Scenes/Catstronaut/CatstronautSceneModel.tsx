@@ -15,10 +15,10 @@ import {
 } from "./nodes";
 
 /**
- * # The Cat-stronaut scene model
+ * The Cat-stronaut scene model
  *
- * Holds the game rules that involve *several* nodes: landing (player vs. platforms), the camera following the
- * player, the score, and game over. Everything a single node does by itself (gravity, wrapping, sliding) lives in
+ * Holds the game rules that involve several nodes: landing (player vs. platforms), the camera following the
+ * player, the score, and game over. Everything a single node does by itself (gravity, wrapping, sliding) is in
  * that node's own class.
  *
  * Per frame (`timeUpdate`): update the nodes, check for a landing, move the camera up, recycle platforms, check

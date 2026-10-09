@@ -46,7 +46,7 @@ export class CatstronautSceneController extends ASceneController2D{
         this.addModelViewSpec(YarnStrandModel, YarnLineView);
     }
 
-    /** Whether the space image is currently the background */
+    /** whether the space image is currently the background */
     showingSpace = false;
 
     timeUpdate(){
