@@ -38,7 +38,7 @@ export class CatstronautSceneController extends ASceneController2D{
         super.initModelViewSpecs();
         this.addModelViewSpec(PlatformFieldModel, AGroupNodeView);
         this.addModelViewSpec(PlatformModel, PolygonView2D);
-        this.addModelViewSpec(PowerupModel, PolygonView2D);
+        this.addModelViewSpec(PowerupModel, AMeshView2D);
         this.addModelViewSpec(BrokenPieceModel, PolygonView2D);
         this.addModelViewSpec(LabCatPlayerModel, ASVGLView);
         this.addModelViewSpec(EffectsParticleSystemModel, EffectsParticleSystemView);

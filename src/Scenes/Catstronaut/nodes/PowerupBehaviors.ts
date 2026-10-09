@@ -1,4 +1,4 @@
-import {AppState, Color, GetAppState, Polygon2D, V2} from "../../../anigraph";
+import {AppState, AssetManager, GetAppState, V2} from "../../../anigraph";
 import {AudioManager} from "../../../anigraph/audio/AAudioManager";
 import type {EffectsParticleSystemModel} from "./EffectsParticleSystemModel";
 import type {LabCatPlayerModel} from "./LabCatPlayerModel";
@@ -9,7 +9,11 @@ import type {LabCatPlayerModel} from "./LabCatPlayerModel";
 export abstract class PowerupBehavior {
     abstract get duration(): number;
 
-    abstract buildShape(): Polygon2D;
+    /** The name of the powerup's image in the AssetManager (load it in `PreloadAssets`). */
+    abstract get textureName(): string;
+
+    /** How tall the powerup is drawn, in world units. Its width follows the image's aspect ratio. */
+    abstract get height(): number;
 
     onCollect(player: LabCatPlayerModel) {
     }
@@ -34,6 +38,9 @@ export class RocketPowerupBehavior extends PowerupBehavior {
     static LaunchSound = "./sounds/TankGame/cannon.wav";
     static EngineSound = "./sounds/TankGame/engine_loop.wav";
 
+    /** The rocket's image: its path (relative to public/) is also the name it is stored under. */
+    static ImagePath = "./images/rocket.png";
+
     static SetAppState(appState: AppState) {
         appState.addSliderIfMissing(RocketPowerupBehavior.ControlKeys.Chance, 0.08, 0, 1, 0.01);
         appState.addSliderIfMissing(RocketPowerupBehavior.ControlKeys.Speed, 18, 8, 40, 0.5);
@@ -42,21 +49,20 @@ export class RocketPowerupBehavior extends PowerupBehavior {
     static async PreloadAssets() {
         await AudioManager.LoadSound(RocketPowerupBehavior.LaunchSound, RocketPowerupBehavior.LaunchSound);
         await AudioManager.LoadSound(RocketPowerupBehavior.EngineSound, RocketPowerupBehavior.EngineSound);
+        await AssetManager.loadTexture(RocketPowerupBehavior.ImagePath, RocketPowerupBehavior.ImagePath);
     }
 
     get duration() {
         return 2.5;
     }
 
-    /** A rocket about 1 unit tall: red nose, grey body, red fins. Clockwise from the nose. */
-    buildShape(): Polygon2D {
-        const red = Color.FromString("#e53935");
-        const grey = Color.FromString("#eceff1");
-        return Polygon2D.FromLists(
-            [V2(0, 0.5), V2(0.18, 0.2), V2(0.18, -0.25), V2(0.38, -0.5), V2(0.12, -0.4),
-                V2(-0.12, -0.4), V2(-0.38, -0.5), V2(-0.18, -0.25), V2(-0.18, 0.2)],
-            [red, grey, grey, red, grey, grey, red, grey, grey]
-        );
+    get textureName() {
+        return RocketPowerupBehavior.ImagePath;
+    }
+
+    /** The rocket is about 1 unit tall. */
+    get height() {
+        return 1;
     }
 
     get carryOffset() {
