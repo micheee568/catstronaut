@@ -1,8 +1,9 @@
 import React from "react";
 import {ASceneModel2D} from "../../anigraph/starter/Scene2D";
 import {AppState, AssetManager, Color, GetAppState, V2, Vec2} from "../../anigraph";
-import {BiomeBanner, focusCanvas, GameOverPopup, HelpButton, HelpPopup, ScoreBar} from "./CatstronautOverlays";
+import {focusCanvas, GameOverPopup, HelpButton, HelpPopup, Message, ScoreBar} from "./CatstronautOverlays";
 import {
+    Biome,
     Biomes,
     EffectsParticleSystemModel,
     LabCatPlayerModel,
@@ -35,7 +36,8 @@ export class CatstronautSceneModel extends ASceneModel2D {
     yarnInk: number = 0;
 
     biomeName: string = "";
-    bannerText: string = "";
+    /** The message to show over the game right now, such as "Entering The Storm" (empty when none is showing). */
+    message: string = "";
 
     activePowerup?: PowerupModel;
     activeElapsed = 0;
@@ -59,7 +61,7 @@ export class CatstronautSceneModel extends ASceneModel2D {
                                                                   ink={this.yarnInk / this.maxInk}/>);
         appState.setReactGUIContentFunction(() => (
             <>
-                {this.bannerText && !this.showHelp && <BiomeBanner text={this.bannerText}/>}
+                {this.message && !this.showHelp && <Message text={this.message}/>}
                 <HelpButton onClick={() => this.setShowHelp(!this.showHelp)}/>
                 {this.showHelp && <HelpPopup onClose={() => this.setShowHelp(false)}/>}
                 {this.gameOver && !this.showHelp && (
@@ -115,7 +117,7 @@ export class CatstronautSceneModel extends ASceneModel2D {
         this.yarn.snap();
         this.yarnInk = this.maxInk;
         this.sky.followCamera(0);
-        this.setBiome(Biomes.BiomeAt(0).name);
+        this.setBiome(Biomes.BiomeAt(0));
         this.player.resetTo(V2(0, PlatformFieldModel.StartPlatformY + 1.5));
         GetAppState().updateComponents();
     }
@@ -128,19 +130,21 @@ export class CatstronautSceneModel extends ASceneModel2D {
         return this.sky.inSpace;
     }
 
-    setBiome(name: string, announce: boolean = false) {
-        if (name === this.biomeName) {
+    setBiome(biome: Biome, announce: boolean = false) {
+        if (biome.name === this.biomeName) {
             return;
         }
-        this.biomeName = name;
+        this.biomeName = biome.name;
         if (!announce) {
             return;
         }
-        this.bannerText = "Entering " + name;
+        // Show "Entering ..." over the game for two seconds.
+        const message = "Entering " + biome.name;
+        this.message = message;
         GetAppState().updateComponents();
         setTimeout(() => {
-            if (this.bannerText === "Entering " + name) {
-                this.bannerText = "";
+            if (this.message === message) {
+                this.message = "";
                 GetAppState().updateComponents();
             }
         }, 2000);
@@ -175,7 +179,7 @@ export class CatstronautSceneModel extends ASceneModel2D {
             camera.position = V2(0, this.player.prsa.position.y);
         }
         this.sky.followCamera(camera.position.y);
-        this.setBiome(Biomes.BiomeAt(camera.position.y).name, true);
+        this.setBiome(Biomes.BiomeAt(camera.position.y), true);
 
         if (this.yarn.status !== "hidden" && this.yarn.highestY < this.viewBottom) {
             this.yarn.snap();

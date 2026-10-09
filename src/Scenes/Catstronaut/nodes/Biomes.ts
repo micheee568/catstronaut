@@ -4,6 +4,7 @@ export interface Biome {
     name: string;
     minHeight: number;
     color: Color;
+    banner?: string;
 }
 
 export class Biomes {
