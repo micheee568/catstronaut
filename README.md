@@ -1,5 +1,9 @@
 # Catstronaut
 
+[![Catstronaut Demo Video](https://img.youtube.com/vi/HyzKxAcfqYA/maxresdefault.jpg)](https://youtu.be/HyzKxAcfqYA)
+
+**[Watch the demo on YouTube](https://youtu.be/HyzKxAcfqYA)**
+
 Catstronaut is a Doodle Jump-inspired game. It features Lab Cat as the main character as she bounces upwards through five different biomes (The Lab, The Sky, Sunset, The Storm, and Space). The user can steer Lab Cat either with left/right arrows or a/d keys. Additionally, there are many different sliders on the right that changes features (e.g., gravity pull, jump speed of Lab Cat (how high up/down she can jump), move speed of Lab Cat (how fast left/right she can move), sparkle rate, debris count, chances of rocket appearance, rocket speed, max capacity of yarn ink, yarn ink recharge (how fast the ink recharges)). The last two features allow the user to drag their mouse to draw a strand of yarn as a safety platform to bounce on. 
 
 This game was made for the Creative 1 assignment as part of Cornell's CS4620 course, Introduction to Computer Graphics. It is written in TypeScript with React, Three.js, and AniGraph, the course's graphics engine.
